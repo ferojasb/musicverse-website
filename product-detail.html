@@ -368,25 +368,9 @@
         }
     </style>
     <script type="module">
-        import { fetchAlbumDetailsFromDiscogs } from './js/discogs-api.js';
+        import { findAlbum } from './js/music-api.js';
 
-        const LASTFM_API = 'https://ws.audioscrobbler.com/2.0/';
-        const LASTFM_KEY = 'b4d3a8f2413b1000bc46b35c2b54c396';
-
-        async function getAlbumImageFromLastFM(albumName, artistName) {
-            try {
-                const response = await fetch(
-                    `${LASTFM_API}?method=album.getinfo&api_key=${LASTFM_KEY}&artist=${encodeURIComponent(artistName)}&album=${encodeURIComponent(albumName)}&format=json`
-                );
-                const data = await response.json();
-                const images = data?.album?.image || [];
-                const largeImage = images.find(img => img.size === 'extralarge');
-                return largeImage?.['#text'] || null;
-            } catch (error) {
-                console.error('Error fetching from Last.fm:', error);
-                return null;
-            }
-        }
+        
 
         async function loadProductDetails() {
             const loadingIndicator = document.createElement('div');
@@ -395,12 +379,13 @@
             document.querySelector('.product-container').prepend(loadingIndicator);
 
             try {
-                const albumDetails = await fetchAlbumDetailsFromDiscogs("A Hard Day's Night The Beatles");
-                const lastfmImage = await getAlbumImageFromLastFM("A Hard Day's Night", "The Beatles");
+                const album = await findAlbum("A Hard Day's Night", "The Beatles");
+                const albumDetails = album ? album.details : null;
+                const lastfmImage = albumDetails ? albumDetails.cover_image : null;
                 
                 if (albumDetails) {
                     // Update the product details with real data
-                    document.querySelector('.product-title').textContent = albumDetails.title || "A Hard Day's Night";
+                    document.querySelector('.product-title').textContent = (albumDetails.title || "A Hard Day's Night").replace(/\s*\(Remastered.*\)$/, '');
                     document.querySelector('.artist-name').textContent = albumDetails.artist || "The Beatles";
                     document.querySelector('.price').textContent = `€${(Math.random() * (45 - 29) + 29).toFixed(2)}`;
 

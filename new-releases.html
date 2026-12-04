@@ -488,10 +488,7 @@
   <!-- Copy chatbot HTML from template -->
 
   <script type="module">
-    import { fetchAlbumDetailsFromDiscogs } from './js/discogs-api.js';
-
-    const LASTFM_API = 'https://ws.audioscrobbler.com/2.0/';
-    const LASTFM_KEY = 'b4d3a8f2413b1000bc46b35c2b54c396';
+    import { searchAlbums as itunesSearch, getAlbumList, getLatestAlbums, getAlbumDetails } from './js/music-api.js';
     const searchInput = document.querySelector('#search-input');
     const searchButton = document.querySelector('#search-button');
     const loadingIndicator = document.querySelector('#loadingIndicator');
@@ -507,73 +504,21 @@
                 return largeImage['#text'];
             }
         }
-        return 'https://via.placeholder.com/500x500.png?text=No+Cover+Available';
+        return 'https://placehold.co/600x600/5E548E/FFFFFF?text=No+Cover';
     }
 
     // Replace the getNewReleases function with this fixed version
+    // Latest full album from a list of popular artists, newest first
+    const NEW_RELEASE_ARTISTS = ['Taylor Swift', 'Billie Eilish', 'Fontaines D.C.', 'Sabrina Carpenter', 'Hozier', 'Kendrick Lamar', 'Dua Lipa', 'Arctic Monkeys'];
+
     async function getNewReleases() {
-        try {
-            // Get recently popular tracks instead
-            const response = await fetch(
-                `${LASTFM_API}?method=chart.gettoptracks&api_key=${LASTFM_KEY}&format=json&limit=6&period=1month`
-            );
-
-            if (!response.ok) throw new Error('Network response was not ok');
-            const data = await response.json();
-            
-            // Get album info for each track
-            const albumPromises = data.tracks.track.map(async (track) => {
-                try {
-                    const albumResponse = await fetch(
-                        `${LASTFM_API}?method=track.getInfo&api_key=${LASTFM_KEY}&artist=${encodeURIComponent(track.artist.name)}&track=${encodeURIComponent(track.name)}&format=json`
-                    );
-                    const albumData = await albumResponse.json();
-                    
-                    if (albumData.track && albumData.track.album) {
-                        return {
-                            name: albumData.track.album.title,
-                            artist: {
-                                name: track.artist.name
-                            },
-                            image: albumData.track.album.image || [],
-                            isNewRelease: true
-                        };
-                    }
-                    return null;
-                } catch (error) {
-                    console.error('Error fetching album info:', error);
-                    return null;
-                }
-            });
-
-            const albums = (await Promise.all(albumPromises))
-                .filter(album => album !== null);
-
-            if (albums.length === 0) {
-                throw new Error('No albums found');
-            }
-
-            return albums;
-        } catch (error) {
-            console.error('Error fetching new releases:', error);
-            throw error;
-        }
+        const albums = await getLatestAlbums(NEW_RELEASE_ARTISTS);
+        if (albums.length === 0) throw new Error('No albums found');
+        return albums.slice(0, 6);
     }
 
     async function searchAlbums(query) {
-        try {
-            const response = await fetch(
-                `${LASTFM_API}?method=album.search&album=${encodeURIComponent(query)}&api_key=${LASTFM_KEY}&format=json&limit=6`
-            );
-
-            if (!response.ok) throw new Error('Network response was not ok');
-            
-            const data = await response.json();
-            return data.results.albummatches.album;
-        } catch (error) {
-            console.error('Error fetching data:', error);
-            throw error;
-        }
+        return itunesSearch(query, 6);
     }
 
     async function renderAlbums(albums, isSearch = false) {
@@ -596,9 +541,7 @@
                 const batchHTML = await Promise.all(
                     batch.map(async (album) => {
                         try {
-                            const discogsDetails = await fetchAlbumDetailsFromDiscogs(
-                                `${album.name} ${album.artist.name}`
-                            );
+                            const discogsDetails = await getAlbumDetails(album);
                             
                             if (!discogsDetails) return '';
 
@@ -610,9 +553,9 @@
                                 <div class="album">
                                     <div class="price-tag">New Release</div>
                                     <div class="album-img">
-                                        <img src="${album.image[3]['#text'] || 'https://via.placeholder.com/500x500.png?text=No+Cover+Available'}" 
+                                        <img src="${album.image[3]['#text'] || 'https://placehold.co/600x600/5E548E/FFFFFF?text=No+Cover'}" 
                                              alt="${album.name}"
-                                             onerror="this.src='https://via.placeholder.com/500x500.png?text=${encodeURIComponent(album.name)}'"/>
+                                             onerror="this.src='https://placehold.co/600x600/5E548E/FFFFFF?text=${encodeURIComponent(album.name)}'"/>
                                     </div>
                                     <div class="album-content">
                                         <h3 class="album-title">${album.name}</h3>

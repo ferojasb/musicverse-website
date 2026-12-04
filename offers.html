@@ -504,10 +504,7 @@
   <!-- Copy chatbot HTML from template -->
 
   <script type="module">
-    import { fetchAlbumDetailsFromDiscogs } from './js/discogs-api.js';
-
-    const LASTFM_API = 'https://ws.audioscrobbler.com/2.0/';
-    const LASTFM_KEY = 'b4d3a8f2413b1000bc46b35c2b54c396';
+    import { searchAlbums as itunesSearch, getAlbumList, getLatestAlbums, getAlbumDetails } from './js/music-api.js';
     const searchInput = document.querySelector('#search-input');
     const searchButton = document.querySelector('#search-button');
     const loadingIndicator = document.querySelector('#loadingIndicator');
@@ -523,51 +520,31 @@
                 return largeImage['#text'];
             }
         }
-        return 'https://via.placeholder.com/500x500.png?text=No+Cover+Available';
+        return 'https://placehold.co/600x600/5E548E/FFFFFF?text=No+Cover';
     }
 
+    // Curated rock classics on offer (Last.fm tag charts now require a paid key)
+    const OFFER_ALBUMS = [
+        { name: 'Nevermind', artist: 'Nirvana' },
+        { name: 'Led Zeppelin IV', artist: 'Led Zeppelin' },
+        { name: 'AM', artist: 'Arctic Monkeys' },
+        { name: 'Is This It', artist: 'The Strokes' },
+        { name: "(What's the Story) Morning Glory?", artist: 'Oasis' },
+        { name: 'London Calling', artist: 'The Clash' }
+    ];
+
     async function getDiscountedAlbums() {
-        try {
-            const response = await fetch(
-                `${LASTFM_API}?method=tag.gettopalbums&tag=rock&api_key=${LASTFM_KEY}&format=json&limit=12`
-            );
-
-            if (!response.ok) throw new Error('Network response was not ok');
-            
-            const data = await response.json();
-            
-            // Get random albums from the response
-            const albums = data.albums.album
-                .sort(() => Math.random() - 0.5) // Shuffle array
-                .slice(0, 6) // Take first 6 albums
-                .map(album => ({
-                    ...album,
-                    originalPrice: (Math.random() * 20 + 25).toFixed(2), // Random price between 25-45
-                    discountPrice: (Math.random() * 5 + 10).toFixed(2), // Random price between 10-15
-                    discountPercent: Math.floor(Math.random() * 30 + 50) // Random discount 50-80%
-                }));
-
-            return albums;
-        } catch (error) {
-            console.error('Error fetching discounted albums:', error);
-            throw error;
-        }
+        const albums = await getAlbumList(OFFER_ALBUMS);
+        return albums.map(album => ({
+            ...album,
+            originalPrice: (Math.random() * 20 + 25).toFixed(2), // Random price between 25-45
+            discountPrice: (Math.random() * 5 + 10).toFixed(2), // Random price between 10-15
+            discountPercent: Math.floor(Math.random() * 30 + 50) // Random discount 50-80%
+        }));
     }
 
     async function searchAlbums(query) {
-        try {
-            const response = await fetch(
-                `${LASTFM_API}?method=album.search&album=${encodeURIComponent(query)}&api_key=${LASTFM_KEY}&format=json&limit=6`
-            );
-
-            if (!response.ok) throw new Error('Network response was not ok');
-            
-            const data = await response.json();
-            return data.results.albummatches.album;
-        } catch (error) {
-            console.error('Error fetching data:', error);
-            throw error;
-        }
+        return itunesSearch(query, 6);
     }
 
     async function renderAlbums(albums, isSearch = false) {
@@ -591,9 +568,7 @@
                 const batchHTML = await Promise.all(
                     batch.map(async (album) => {
                         try {
-                            const discogsDetails = await fetchAlbumDetailsFromDiscogs(
-                                `${album.name} ${album.artist.name || album.artist}`
-                            );
+                            const discogsDetails = await getAlbumDetails(album);
                             
                             if (!discogsDetails) return '';
 
@@ -605,7 +580,7 @@
                                     <div class="album-img">
                                         <img src="${getAlbumImage(album)}" 
                                              alt="${album.name}"
-                                             onerror="this.src='https://via.placeholder.com/500x500.png?text=No+Cover+Available'"/>
+                                             onerror="this.src='https://placehold.co/600x600/5E548E/FFFFFF?text=No+Cover'"/>
                                     </div>
                                     <div class="album-content">
                                         <h3 class="album-title">${album.name}</h3>

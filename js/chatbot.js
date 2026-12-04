@@ -152,20 +152,15 @@ export function initChatbot() {
     }, 100);
 }
 
-const LASTFM_API = 'https://ws.audioscrobbler.com/2.0/';
-const LASTFM_KEY = 'b4d3a8f2413b1000bc46b35c2b54c396';
-
 async function getAlbumImageFromLastFM(albumName, artistName) {
+    // Last.fm now requires a paid key; use the free iTunes Search API instead
     try {
-        const response = await fetch(
-            `${LASTFM_API}?method=album.getinfo&api_key=${LASTFM_KEY}&artist=${encodeURIComponent(artistName)}&album=${encodeURIComponent(albumName)}&format=json`
-        );
-        const data = await response.json();
-        const images = data?.album?.image || [];
-        const largeImage = images.find(img => img.size === 'extralarge');
-        return largeImage?.['#text'] || null;
+        const url = `https://itunes.apple.com/search?country=ie&entity=album&limit=5&term=${encodeURIComponent(albumName + ' ' + artistName)}`;
+        const data = await (await fetch(url)).json();
+        const art = data.results?.[0]?.artworkUrl100;
+        return art ? art.replace(/\/\d+x\d+bb\./, '/600x600bb.') : null;
     } catch (error) {
-        console.error('Error fetching from Last.fm:', error);
+        console.error('Error fetching cover from iTunes:', error);
         return null;
     }
 }
