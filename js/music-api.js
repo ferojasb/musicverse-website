@@ -54,8 +54,8 @@ function recordingTypeFromYear(year) {
     const y = parseInt(year, 10);
     if (!y) return { type: 'unknown', label: 'Recording Type Unknown ❔' };
     return y < 1982
-        ? { type: 'analog', label: 'Analog Era Recording 🎛️' }
-        : { type: 'digital', label: 'Digital Era Recording 💻' };
+        ? { type: 'analog', label: 'Analog era 🎛️' }
+        : { type: 'digital', label: 'Digital era 💻' };
 }
 
 function isSingleOrEP(name) {

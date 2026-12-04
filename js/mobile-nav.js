@@ -16,3 +16,40 @@ document.addEventListener('DOMContentLoaded', function () {
   });
   sidebar.appendChild(btn);
 });
+
+// Carousel dots for the featured albums row on small screens (added Dec 2026)
+document.addEventListener('DOMContentLoaded', function () {
+  var track = document.getElementById('featured-albums');
+  if (!track) return;
+  var dots = document.createElement('div');
+  dots.className = 'carousel-dots';
+  dots.setAttribute('aria-hidden', 'true');
+  track.insertAdjacentElement('afterend', dots);
+
+  function cards() { return track.querySelectorAll('.album'); }
+  function isCarousel() { return getComputedStyle(track).display === 'flex'; }
+
+  function build() {
+    var n = isCarousel() ? cards().length : 0;
+    if (dots.childElementCount !== n) {
+      dots.innerHTML = '';
+      for (var i = 0; i < n; i++) dots.appendChild(document.createElement('span'));
+    }
+    update();
+  }
+  function update() {
+    var list = cards();
+    if (!list.length || !dots.childElementCount) return;
+    var center = track.scrollLeft + track.clientWidth / 2, best = 0, bestDist = Infinity;
+    list.forEach(function (card, i) {
+      var d = Math.abs(card.offsetLeft + card.offsetWidth / 2 - center);
+      if (d < bestDist) { bestDist = d; best = i; }
+    });
+    Array.prototype.forEach.call(dots.children, function (dot, i) { dot.classList.toggle('active', i === best); });
+  }
+
+  new MutationObserver(build).observe(track, { childList: true });
+  track.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', build);
+  build();
+});

@@ -51,6 +51,8 @@ The original site was built desktop-first, and on phones the fixed sidebar pushe
 
 - Below 768 px, the sidebar becomes a sticky top bar with a ☰ menu toggle (`css/mobile.css`, `js/mobile-nav.js`).
 - The hero section and images were adjusted so no page scrolls sideways at 375 px.
+- Featured albums on the home page become a swipeable carousel (CSS scroll-snap, with position dots).
+- Catalog pages (Vinyls & Albums, New Releases, Offers) switch to a compact 2-column grid showing cover, title, artist, year, recording type and price; full details stay on the album page.
 
 ## Update (Dec 2026): music data now from the iTunes Search API
 
