@@ -64,6 +64,7 @@
   .hero-content p { font-size: 1.05rem; }
 
   /* ---------- A. Featured albums (home): swipeable carousel ---------- */
+  .featured-section { padding-left: 0; padding-right: 0; }
   #featured-albums {
     display: flex;
     grid-template-columns: none;
