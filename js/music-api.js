@@ -155,7 +155,7 @@ export async function getLatestAlbums(artists) {
             const data = await itunes('search', { term: artist, entity: 'album', attribute: 'artistTerm', limit: 50 });
             const latest = data.results
                 .filter(r => r.artistName.toLowerCase() === artist.toLowerCase())
-                .filter(r => r.collectionType === 'Album' && !isSingleOrEP(r.collectionName) && (r.trackCount || 0) >= 6)
+                .filter(r => r.collectionType === 'Album' && !isSingleOrEP(r.collectionName) && !/\blive\b/i.test(r.collectionName) && (r.trackCount || 0) >= 6)
                 .sort((a, b) => (b.releaseDate || '').localeCompare(a.releaseDate || ''))[0];
             if (latest) albums.push({ ...toAlbum(latest), isNewRelease: true });
         } catch (e) {
