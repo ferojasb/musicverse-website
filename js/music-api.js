@@ -32,10 +32,20 @@ function bigArtwork(url, size = 600) {
     return url ? url.replace(/\/\d+x\d+bb\./, `/${size}x${size}bb.`) : PLACEHOLDER;
 }
 
-// "℗ 1969 Apple Corps Ltd." -> "Apple Corps Ltd."
+// "℗ 2009 Calderstone Productions Limited (a division of ...)" -> "Calderstone Productions Limited"
 function labelFromCopyright(copyright) {
     if (!copyright) return 'Unknown Label';
-    return copyright.replace(/^[℗©\s]*(\d{4}\s*)?/, '').replace(/^(This Compilation|Under exclusive license to)\s*/i, '').trim() || 'Unknown Label';
+    let s = copyright
+        .replace(/[℗©]\s*\d{4}/g, '')
+        .replace(/^\s*(This Compilation|Originally released \d{4}|The copyright in this sound recording is owned by|Under exclusive licen[cs]e to|Marketed by)\s*/i, '')
+        .replace(/^[\s℗©,]*(\d{4}\s+)?/, '');
+    s = s.split(/,|\.(?:\s|$)|\s\(|\/|\s+a division|\s+a unit|\s+marketed|\s+under exclusive/i)[0].trim();
+    return s || 'Unknown Label';
+}
+
+// "Abbey Road (Remastered)" -> "abbey road"
+function baseName(name) {
+    return (name || '').toLowerCase().replace(/\s*[\(\[].*?[\)\]]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
 // Heuristic: commercial digital recording became common from the early 1980s.
@@ -52,16 +62,20 @@ function isSingleOrEP(name) {
 }
 
 // Convert one iTunes album result into the shape the pages expect.
+function cleanTitle(name) {
+    return (name || '').replace(/\s*\((Remastered|Remaster)[^)]*\)$/i, '').trim();
+}
+
 function toAlbum(r) {
     const year = (r.releaseDate || '').slice(0, 4);
     const cover = bigArtwork(r.artworkUrl100);
     return {
-        name: r.collectionName,
+        name: cleanTitle(r.collectionName),
         artist: { name: r.artistName },
         image: [{ size: 'extralarge', '#text': cover }],
         collectionId: r.collectionId,
         details: {
-            title: r.collectionName,
+            title: cleanTitle(r.collectionName),
             artist: r.artistName,
             year: year || 'Unknown Year',
             releaseDate: r.releaseDate,
@@ -77,13 +91,16 @@ function toAlbum(r) {
     };
 }
 
-// Prefer the original album over deluxe/remix editions when picking the best match.
-function bestMatch(results, artist) {
+// Pick the right album: same title, same artist, and the original rather than live/deluxe editions.
+const EDITION_RE = /(live|deluxe|remix|anniversary|super|expanded|edition|unplugged|bonus|demos?\b|karaoke|tribute)/i;
+function bestMatch(results, albumName, artist) {
     const albums = results.filter(r => r.collectionType === 'Album' && !isSingleOrEP(r.collectionName));
-    const byArtist = artist ? albums.filter(r => r.artistName.toLowerCase().includes(artist.toLowerCase())) : albums;
-    const pool = byArtist.length ? byArtist : albums;
-    const plain = pool.find(r => !/(deluxe|remix|mix\)|anniversary|super)/i.test(r.collectionName));
-    return plain || pool[0] || null;
+    const target = baseName(albumName);
+    const sameArtist = albums.filter(r => !artist || r.artistName.toLowerCase().includes(artist.toLowerCase()));
+    const sameTitle = sameArtist.filter(r => baseName(r.collectionName) === target);
+    const pool = sameTitle.length ? sameTitle : sameArtist.filter(r => baseName(r.collectionName).startsWith(target));
+    if (!pool.length) return null;
+    return pool.find(r => !EDITION_RE.test(r.collectionName)) || pool[0];
 }
 
 /** Search albums by free text. Returns album objects (with details). */
@@ -99,8 +116,8 @@ export async function searchAlbums(query, limit = 6) {
 
 /** Find one specific album by name + artist. Returns an album object or null. */
 export async function findAlbum(albumName, artistName) {
-    const data = await itunes('search', { term: `${albumName} ${artistName}`, entity: 'album', limit: 15 });
-    const r = bestMatch(data.results, artistName);
+    const data = await itunes('search', { term: `${albumName} ${artistName}`, entity: 'album', limit: 25 });
+    const r = bestMatch(data.results, albumName, artistName);
     return r ? toAlbum(r) : null;
 }
 
