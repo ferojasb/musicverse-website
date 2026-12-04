@@ -1,0 +1,65 @@
+/* Mobile layout (added Dec 2026): sidebar becomes a top bar with a menu toggle */
+.nav-toggle { display: none; }
+
+@media (max-width: 768px) {
+  html, body { max-width: 100%; }
+  img, video, iframe { max-width: 100%; height: auto; }
+
+  .container { flex-direction: column; }
+
+  .sidebar {
+    width: 100%;
+    height: auto;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    box-sizing: border-box;
+  }
+  .sidebar .logo { margin: 0; }
+  .sidebar .logo img { width: 56px; height: 56px; }
+
+  .nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 1.3rem;
+    cursor: pointer;
+  }
+
+  .sidebar-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background-color: #5E548E;
+    padding: 8px 0 12px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+  }
+  .sidebar.open .sidebar-menu { display: flex; }
+
+  .main-content {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .hero-content {
+    margin-left: 0;
+    padding: 2rem 1.25rem;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .hero-content h1 { font-size: 2.2rem; word-wrap: break-word; }
+  .hero-content p { font-size: 1.05rem; }
+}

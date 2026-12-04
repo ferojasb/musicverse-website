@@ -29,15 +29,25 @@ MusicVerse/
 ├── offers.html
 ├── css/
 │   ├── styles.css
-│   └── chatbot.css
+│   ├── chatbot.css
+│   └── mobile.css        # Mobile layout (added Dec 2026)
 ├── js/
 │   ├── album-renderer.js
 │   ├── discogs-api.js
 │   ├── albums.js
-│   └── chatbot.js
+│   ├── chatbot.js
+│   └── mobile-nav.js     # Mobile menu toggle (added Dec 2026)
 ├── server/
 │   ├── index.js          # (Optional backend for OpenAI/Express)
 │   └── package.json
 ├── shared-styles.html
 ├── header.html
 └── .env (excluded)
+```
+
+## Update (Dec 2026): mobile layout
+
+The original site was built desktop-first, and on phones the fixed sidebar pushed the content off-screen. I added a small, separate mobile layer that leaves the desktop design untouched:
+
+- Below 768 px, the sidebar becomes a sticky top bar with a ☰ menu toggle (`css/mobile.css`, `js/mobile-nav.js`).
+- The hero section and images were adjusted so no page scrolls sideways at 375 px.
