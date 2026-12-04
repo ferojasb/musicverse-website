@@ -96,10 +96,11 @@
   .carousel-dots span.active { width: 18px; background: #fff; }
 
   /* ---------- B. Catalog pages: compact 2-column grid ---------- */
+  .content-area { padding-left: 0; padding-right: 0; }
   #album-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-    padding: 1rem 0.9rem;
+    padding: 1rem 12px;
   }
   #album-grid .album:hover { transform: none; }
   #album-grid .album-content { padding: 0.65rem 0.7rem 0.75rem; }
