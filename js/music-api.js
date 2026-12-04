@@ -37,6 +37,7 @@ function labelFromCopyright(copyright) {
     if (!copyright) return 'Unknown Label';
     let s = copyright
         .replace(/[℗©]\s*\d{4}/g, '')
+        .replace(/^[\s℗©]+/, '')
         .replace(/^\s*(This Compilation|Originally released \d{4}|The copyright in this sound recording is owned by|Under exclusive licen[cs]e to|Marketed by)\s*/i, '')
         .replace(/^[\s℗©,]*(\d{4}\s+)?/, '');
     s = s.split(/,|\.(?:\s|$)|\s\(|\/|\s+a division|\s+a unit|\s+marketed|\s+under exclusive/i)[0].trim();
@@ -63,7 +64,7 @@ function isSingleOrEP(name) {
 
 // Convert one iTunes album result into the shape the pages expect.
 function cleanTitle(name) {
-    return (name || '').replace(/\s*\((Remastered|Remaster)[^)]*\)$/i, '').trim();
+    return (name || '').replace(/\s*[\(\[][^\)\]]*(Remaster|Edition|Mix|Anniversary|Version)[^\)\]]*[\)\]]\s*$/i, '').trim();
 }
 
 function toAlbum(r) {
@@ -92,7 +93,7 @@ function toAlbum(r) {
 }
 
 // Pick the right album: same title, same artist, and the original rather than live/deluxe editions.
-const EDITION_RE = /(live|deluxe|remix|anniversary|super|expanded|edition|unplugged|bonus|demos?\b|karaoke|tribute)/i;
+const EDITION_RE = /(live|deluxe|remix|\bmix\b|anniversary|super|expanded|edition|unplugged|bonus|demos?\b|karaoke|tribute)/i;
 function bestMatch(results, albumName, artist) {
     const albums = results.filter(r => r.collectionType === 'Album' && !isSingleOrEP(r.collectionName));
     const target = baseName(albumName);
