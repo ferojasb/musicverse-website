@@ -553,7 +553,7 @@
                                 <div class="album">
                                     <div class="price-tag">New Release</div>
                                     <div class="album-img">
-                                        <img src="${album.image[3]['#text'] || 'https://placehold.co/600x600/5E548E/FFFFFF?text=No+Cover'}" 
+                                        <img src="${getAlbumImage(album)}" 
                                              alt="${album.name}"
                                              onerror="this.src='https://placehold.co/600x600/5E548E/FFFFFF?text=${encodeURIComponent(album.name)}'"/>
                                     </div>

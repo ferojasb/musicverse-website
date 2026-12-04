@@ -83,7 +83,7 @@ function toAlbum(r) {
             format: 'Vinyl LP',
             label: labelFromCopyright(r.copyright),
             catalog_number: `${r.trackCount || '?'} tracks · ${r.primaryGenreName || 'Music'}`,
-            country: r.country === 'IRL' ? 'IE' : (r.country || ''),
+            country: '', // iTunes only reports the store's country, not the album's
             genre: r.primaryGenreName || 'Unknown Genre',
             trackCount: r.trackCount,
             cover_image: cover,

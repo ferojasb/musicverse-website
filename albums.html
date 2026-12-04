@@ -567,7 +567,7 @@
                                         <h3 class="album-title">${album.name}</h3>
                                         <p class="album-artist">${album.artist.name || album.artist}</p>
                                         <div class="album-details">
-                                            <p>${discogsDetails.year} • ${discogsDetails.country}</p>
+                                            <p>${discogsDetails.year}${discogsDetails.country ? ' • ' + discogsDetails.country : ''}</p>
                                             <p>Label: ${discogsDetails.label}</p>
                                             <p class="catalog-number">${discogsDetails.catalog_number}</p>
                                             <p class="recording-type ${discogsDetails.recordingType.type}">
