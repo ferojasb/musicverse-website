@@ -110,7 +110,7 @@ export async function searchAlbums(query, limit = 6) {
     const seen = new Set();
     return data.results
         .filter(r => !isSingleOrEP(r.collectionName))
-        .filter(r => { const k = (r.collectionName + r.artistName).toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
+        .filter(r => { const k = baseName(r.collectionName) + '|' + r.artistName.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
         .slice(0, limit)
         .map(toAlbum);
 }
